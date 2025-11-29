@@ -1,0 +1,37 @@
+services:
+  gateway:
+    build: ./gateway
+    ports:
+      - "9090:80"
+    volumes:
+      - shared-data:/etc/nginx
+      - log-data:/var/log/nginx
+    depends_on:
+      - target_app
+    networks:
+      - autonet-network
+
+  analyzer:
+    build: ./analyzer
+    # This allows the AI to run commands inside the Gateway
+    pid: "service:gateway" 
+    volumes:
+      - shared-data:/etc/nginx
+      - log-data:/var/log/nginx
+    depends_on:
+      - gateway
+    networks:
+      - autonet-network
+
+  target_app:
+    build: ./target-app
+    networks:
+      - autonet-network
+
+volumes:
+  shared-data:
+  log-data:
+
+networks:
+  autonet-network:
+    driver: bridge
